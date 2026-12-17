@@ -1,0 +1,23 @@
+// Everything to change before showing this demo to a boutique.
+export const PLACE = {
+  name: "Rangrez",
+  tagline: "Women's boutique in Bokaro Steel City",
+  // 10-digit mobile without +91. Empty: WhatsApp asks which contact, Call is hidden.
+  phone: "",
+  address: "Sector 4, Bokaro Steel City, Jharkhand (sample address)",
+  mapQuery: "Sector 4, Bokaro Steel City",
+  hoursText: "Every day, 11 am to 8 pm",
+  // Sample items and prices in rupees. colors are the two shades of the fabric tile.
+  items: [
+    { id: "k1", name: "Block print kurti", type: "Kurtis", price: 799, sizes: ["S", "M", "L", "XL"], colors: ["#1f4e79", "#cfe0ee"] },
+    { id: "k2", name: "Chikankari kurti", type: "Kurtis", price: 1199, sizes: ["M", "L", "XL"], colors: ["#e8dccb", "#fbf7f0"] },
+    { id: "s1", name: "Cotton saree", type: "Sarees", price: 1450, sizes: ["Free size"], colors: ["#8a2c3b", "#e8b04b"] },
+    { id: "s2", name: "Silk blend saree", type: "Sarees", price: 2900, sizes: ["Free size"], colors: ["#2f6b4f", "#d9b45b"] },
+    { id: "l1", name: "Festive lehenga", type: "Lehengas", price: 4800, sizes: ["S", "M", "L"], colors: ["#a8264f", "#f2c14e"] },
+    { id: "l2", name: "Light lehenga", type: "Lehengas", price: 3200, sizes: ["S", "M", "L"], colors: ["#d98a94", "#fbe4d8"] },
+    { id: "d1", name: "Printed dupatta", type: "Dupattas", price: 450, sizes: ["Free size"], colors: ["#d2691e", "#ffe3b0"] },
+    { id: "d2", name: "Bandhani dupatta", type: "Dupattas", price: 650, sizes: ["Free size"], colors: ["#5b2a86", "#f4c2d7"] },
+  ],
+};
+
+export const DEVELOPER = { name: "Aman Raj", phone: "9852104967" };
