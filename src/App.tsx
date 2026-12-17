@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type FormEvent } from "react";
 import { MapPin, MessageCircle, Minus, Phone, Plus, ShoppingBag } from "lucide-react";
 import { addToBag, bagTotal, changeQty, filterItems, orderMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
+import { photo, PhotoStrip, useFx, Words } from "./fx";
 
 type Item = (typeof PLACE.items)[number];
 type Line = { id: string; name: string; price: number; size: string; qty: number };
@@ -15,8 +16,9 @@ const tile = ([a, b]: string[]) => ({ "--a": a, "--b": b }) as CSSProperties;
 function Card({ item, onAdd }: { item: Item; onAdd: (size: string) => void }) {
   const [size, setSize] = useState(item.sizes[0]);
   return (
-    <article className="overflow-hidden rounded-lg border border-line bg-white">
-      <div className="fabric aspect-[3/4]" style={tile(item.colors)} aria-hidden />
+    <article data-reveal data-tilt className="overflow-hidden rounded-lg border border-line bg-white">
+      <div className="fabric zoom relative aspect-[3/4]" style={tile(item.colors)} aria-hidden>
+      </div>
       <div className="grid gap-2 p-3 sm:p-4">
         <h3 className="font-display text-lg font-bold leading-tight">{item.name}</h3>
         <p className="font-bold text-maroon">{rupees(item.price)}</p>
@@ -33,6 +35,7 @@ function Card({ item, onAdd }: { item: Item; onAdd: (size: string) => void }) {
 }
 
 export default function App() {
+  useFx();
   const [type, setType] = useState("All");
   const [max, setMax] = useState(0);
   const [bag, setBag] = useState<Line[]>([]);
@@ -47,6 +50,7 @@ export default function App() {
 
   return (
     <>
+      <div className="progress bg-zari" aria-hidden />
       <p className="bg-ink px-4 py-2 text-center text-sm text-white">Sample website. Name, address, items and prices are placeholders.</p>
 
       <header className="sticky top-0 z-10 border-b border-line bg-page">
@@ -56,18 +60,21 @@ export default function App() {
         </div>
       </header>
 
-      <section id="top" className="bg-maroon py-14 text-white md:py-24">
+      <section id="top" className="hero-photo flex min-h-[70svh] items-center bg-maroon py-14 text-white [--shade:linear-gradient(90deg,var(--color-maroon)_20%,color-mix(in_oklab,var(--color-maroon)_65%,transparent)_70%,color-mix(in_oklab,var(--color-maroon)_40%,transparent))]">
+        <img src={photo("hero")} alt="" fetchPriority="high" onError={(e) => e.currentTarget.remove()} />
         <div className="wrap">
           <p className="font-bold uppercase tracking-[0.25em] text-zari">{PLACE.tagline}</p>
-          <h1 className="mt-4 max-w-3xl font-display text-5xl font-bold leading-tight md:text-7xl">Colours for every <em className="text-zari">occasion.</em></h1>
+          <h1 className="mt-4 max-w-3xl font-display text-5xl font-bold leading-tight md:text-7xl"><Words text="Colours for every" /> <em className="text-zari"><Words text="occasion." from={3} /></em></h1>
           <p className="mt-5 max-w-lg text-lg text-white/80">Pick your size, fill the bag and send it on WhatsApp. The shop confirms what is in stock.</p>
           <a className="btn mt-8 border-zari bg-zari text-ink" href="#shop">See the collection</a>
         </div>
       </section>
 
+      <div className="py-4"><PhotoStrip names={["s1", "s2", "s3", "s4", "s5", "s6"]} /></div>
+
       <main>
         <section id="shop" className="wrap scroll-mt-20 py-12">
-          <h2 className="title">Collection</h2>
+          <h2 className="title" data-reveal>Collection</h2>
           <div className="mt-6 flex flex-wrap items-center gap-2">
             {types.map((t) => (
               <button key={t} type="button" aria-pressed={type === t} className={`btn ${type === t ? "btn-solid" : ""}`} onClick={() => setType(t)}>{t}</button>
@@ -77,7 +84,7 @@ export default function App() {
             </select>
           </div>
           {shown.length === 0 && <p className="mt-6 text-muted" role="status">Nothing in this price range. Try another filter.</p>}
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
             {shown.map((i) => <Card key={i.id} item={i} onAdd={(size) => setBag((b) => addToBag(b, i, size) as Line[])} />)}
           </div>
         </section>
@@ -107,7 +114,7 @@ export default function App() {
         </section>
 
         <section id="visit" className="wrap pb-14">
-          <h2 className="title">Visit the shop</h2>
+          <h2 className="title" data-reveal>Visit the shop</h2>
           <p className="mt-3 text-lg">{PLACE.hoursText}</p>
           <p className="text-muted">{PLACE.address}</p>
           <a className="btn mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
