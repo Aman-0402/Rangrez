@@ -3,6 +3,7 @@ import { MapPin, MessageCircle, Minus, Phone, Plus, ShoppingBag } from "lucide-r
 import { addToBag, bagTotal, changeQty, filterItems, orderMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { photo, PhotoStrip, useFx, Words } from "./fx";
+import { Band, Faq, Steps } from "./sections";
 
 type Item = (typeof PLACE.items)[number];
 type Line = { id: string; name: string; price: number; size: string; qty: number };
@@ -17,7 +18,7 @@ function Card({ item, onAdd }: { item: Item; onAdd: (size: string) => void }) {
   const [size, setSize] = useState(item.sizes[0]);
   return (
     <article data-reveal data-tilt className="overflow-hidden rounded-lg border border-line bg-white">
-      <div className="fabric zoom relative aspect-[3/4]" style={tile(item.colors)} aria-hidden>
+      <div className={`fabric fabric-${item.type.toLowerCase()} relative aspect-[3/4]`} style={tile(item.colors)} aria-hidden>
       </div>
       <div className="grid gap-2 p-3 sm:p-4">
         <h3 className="font-display text-lg font-bold leading-tight">{item.name}</h3>
@@ -113,12 +114,16 @@ export default function App() {
           </form>
         </section>
 
+        <Steps title="How ordering works" steps={[["Fill your bag","Choose items, sizes and quantities."],["Send on WhatsApp","The list and total go to the shop in one message."],["Confirm and collect","The shop confirms stock, then you collect or arrange delivery."]]} />
+        <Faq items={[["Do I pay online?","No. Payment is arranged with the shop."],["Is every size in stock?","The shop confirms stock on WhatsApp before you pay."],["Can I see the fabric first?","Yes. Visit the shop or ask for photos on WhatsApp."],["Are these real products?","No. Items and prices are placeholders for this sample."]]} />
+
         <section id="visit" className="wrap pb-14">
           <h2 className="title" data-reveal>Visit the shop</h2>
           <p className="mt-3 text-lg">{PLACE.hoursText}</p>
           <p className="text-muted">{PLACE.address}</p>
           <a className="btn mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
         </section>
+        <Band image="hero" title="Something for your next function?"><a href="#shop">See the collection</a></Band>
       </main>
 
       <footer className="bg-ink pb-24 pt-8 text-sm text-white/80 md:pb-8">
