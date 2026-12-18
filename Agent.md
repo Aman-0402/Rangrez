@@ -83,6 +83,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 - Added eye-catching extras on Home (`src/flair.tsx`, `src/extras.tsx`, styles at the end of `src/fx.css`): cursor glow, magnetic buttons, click burst and card spotlight (mouse devices only, off with reduced motion), shine on buttons, a word marquee, count-up numbers worked out from the site's own data (no invented claims), and an occasion picker with animated colour swatches that links to the matching shop filter.
 
+- Design polish from the design-taste checklist: balanced headings, no scale-from-zero animations, no repeating stripe gradients, a quicker ease-out on scroll reveals, pressed and invalid-field states, and the counted numbers redone as a left-aligned strip in the text colour (they were accent-coloured and unreadable on pale pages for the yellow and lime themes). Product tiles now use plain linear gradients instead of repeating ones.
+
 ## Still to do
 
 - Real business name, phone number, address and prices from the client (`src/site.ts`).
