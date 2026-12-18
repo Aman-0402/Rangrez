@@ -62,6 +62,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 - Fixed sideways scrolling on phones before reveal animations ran (`overflow-x: clip` on html and body).
 
+- Removed the scroll progress line at the top of the page.
+
 ## Still to do
 
 - Real business name, phone number, address and prices from the client (`src/site.ts`).

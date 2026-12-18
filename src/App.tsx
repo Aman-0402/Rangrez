@@ -51,7 +51,6 @@ export default function App() {
 
   return (
     <>
-      <div className="progress bg-zari" aria-hidden />
       <p className="bg-ink px-4 py-2 text-center text-sm text-white">Sample website. Name, address, items and prices are placeholders.</p>
 
       <header className="sticky top-0 z-10 border-b border-line bg-page">
