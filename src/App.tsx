@@ -3,7 +3,7 @@ import { MapPin, MessageCircle, Minus, Phone, Plus, ShoppingBag } from "lucide-r
 import { addToBag, bagTotal, changeQty, filterItems, orderMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { photo, Pic, PhotoStrip, useFx, Words } from "./fx";
-import { Band, Faq, Steps } from "./sections";
+import { Band, Faq, Gallery, Steps } from "./sections";
 import { href, page } from "./nav";
 
 type Item = (typeof PLACE.items)[number];
@@ -12,8 +12,8 @@ type Line = { id: string; name: string; price: number; size: string; qty: number
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
 const types = ["All", ...new Set(PLACE.items.map((i) => i.type))];
-const NAV = [["Home", ""], ["Shop", "shop/"], ["About", "about/"], ["Contact", "contact/"]] as const;
-const current = { home: "", main: "shop/", about: "about/", contact: "contact/" }[page];
+const NAV = [["Home", ""], ["Shop", "shop/"], ["About", "about/"], ["Gallery", "gallery/"], ["Contact", "contact/"]] as const;
+const current = { home: "", main: "shop/", about: "about/", gallery: "gallery/", contact: "contact/" }[page];
 const startType = types.find((t) => t === new URLSearchParams(location.search).get("type")) ?? "All";
 const rupees = (n: number) => `Rs ${n.toLocaleString("en-IN")}`;
 const tile = ([a, b]: string[]) => ({ "--a": a, "--b": b }) as CSSProperties;
@@ -67,7 +67,6 @@ export default function App() {
 
   return (
     <>
-      <p className="bg-ink px-4 py-2 text-center text-sm text-white">Sample website. Name, address, items and prices are placeholders.</p>
 
       <header className="sticky top-0 z-20 border-b border-line bg-page">
         <div className="wrap flex items-center justify-between gap-3 py-3">
@@ -79,6 +78,9 @@ export default function App() {
             ? <a className="btn" href="#bag"><ShoppingBag size={18} aria-hidden />Bag ({count})</a>
             : <a className="btn" href={href("shop/")}><ShoppingBag size={18} aria-hidden />Shop</a>}
         </div>
+        <nav aria-label="Pages (phone)" className="wrap flex gap-5 overflow-x-auto pb-2 text-sm font-bold whitespace-nowrap md:hidden">
+          {NAV.map(([label, slug]) => <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>)}
+        </nav>
       </header>
 
       <main>
@@ -169,14 +171,18 @@ export default function App() {
             <section className="wrap grid items-center gap-10 py-14 lg:grid-cols-2">
               <div data-reveal>
                 <h2 className="title">Made for your occasions</h2>
-                <p className="mt-4 text-lg text-muted">
-                  Rangrez is a sample boutique. Replace this with the owner's story: where the fabric comes from, who stitches and what the shop is known for.
-                </p>
-                <p className="mt-3 text-lg text-muted">Everything on this page is placeholder text and stock photography.</p>
+                <p className="mt-4 text-lg text-muted">Rangrez is a boutique for kurtis, sarees, lehengas and dupattas in colours that suit the occasion. We pick fabrics ourselves, check every piece before it goes on the shelf and offer stitching help on request. Visit the shop or send your bag on WhatsApp and we will confirm sizes.</p>
               </div>
               <Pic name="s4" alt="" className="zoom aspect-[4/3] rounded-lg" />
             </section>
-        <Faq items={[["Do I pay online?","No. Payment is arranged with the shop."],["Is every size in stock?","The shop confirms stock on WhatsApp before you pay."],["Can I see the fabric first?","Yes. Visit the shop or ask for photos on WhatsApp."],["Are these real products?","No. Items and prices are placeholders for this sample."]]} />
+        <Faq items={[["Do I pay online?","No. Payment is arranged with the shop."],["Is every size in stock?","The shop confirms stock on WhatsApp before you pay."],["Can I see the fabric first?","Yes. Visit the shop or ask for photos on WhatsApp."],["Can I exchange an item?","Ask the shop on WhatsApp before you buy. Unused pieces can usually be exchanged."]]} />
+          </>
+        )}
+
+        {page === "gallery" && (
+          <>
+            <Head title="Gallery" text="A look around." image="s6" />
+            <Gallery names={["hero","s1","s2","s3","s4","s5","s6"]} />
           </>
         )}
 
