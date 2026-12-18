@@ -5,6 +5,8 @@ import { DEVELOPER, PLACE } from "./site";
 import { photo, Pic, PhotoStrip, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
 import { href, page } from "./nav";
+import { Marquee, Stats, useFlair } from "./flair";
+import { OccasionPicker, STATS, WORDS } from "./extras";
 
 type Item = (typeof PLACE.items)[number];
 type Line = { id: string; name: string; price: number; size: string; qty: number };
@@ -41,6 +43,7 @@ function Card({ item, onAdd }: { item: Item; onAdd: (size: string) => void }) {
 
 export default function App() {
   useFx();
+  useFlair();
   const [type, setType] = useState(startType);
   const [max, setMax] = useState(0);
   const [bag, setBag] = useState<Line[]>([]);
@@ -114,6 +117,10 @@ export default function App() {
                 })}
               </ul>
             </section>
+
+        <Stats items={STATS} />
+        <OccasionPicker />
+        <Marquee words={WORDS} />
 
         <Steps title="How ordering works" steps={[["Fill your bag","Choose items, sizes and quantities."],["Send on WhatsApp","The list and total go to the shop in one message."],["Confirm and collect","The shop confirms stock, then you collect or arrange delivery."]]} />
             <Band image="hero" title="Something for your next function?"><a href={href("shop/")}>See the collection</a></Band>
