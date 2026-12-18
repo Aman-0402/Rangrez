@@ -22,6 +22,19 @@ English. No backend.
 - Code: https://github.com/Aman-0402/Rangrez
 - Stack: React 19, TypeScript, Vite 8, Tailwind CSS 4, lucide-react, Lenis (smooth scroll).
 
+## Pages
+
+Separate HTML files, built by Vite (`build.rollupOptions.input` in `vite.config.ts`). Links between pages are normal links.
+
+| URL | Page | Holds |
+|---|---|---|
+| `/` | Home | Hero with 3D object, photo strip, highlights, steps, closing band |
+| `/shop/` | Main | Collection and the bag |
+| `/about/` | About | Story, photo, FAQ |
+| `/contact/` | Contact | Hours, address, map link, WhatsApp |
+
+To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in `vite.config.ts`, add it to `NAV` and `App`.
+
 ## What the site has
 
 - Collection with type and price filters
@@ -34,7 +47,9 @@ English. No backend.
 | File | What it holds |
 |---|---|
 | `src/site.ts` | Name, phone, address, hours, prices, "Website by" line. Start here to adapt it for a client. |
-| `src/App.tsx` | Page layout and sections |
+| `src/App.tsx` | All four pages (home, shop, about, contact) plus the shared header, footer and phone bar. `page` decides which one renders. |
+| `src/nav.ts` | `page` (read from `data-page` on the html element) and `href()` for links that work under the base path |
+| `index.html`, `shop/index.html`, `about/index.html`, `contact/index.html` | One real HTML file per page, each with its own title and `data-page`. All load the same script. |
 | `src/logic.js` | filters, bag, order message. Tested in `test/`. |
 | `src/fx.tsx` | Scroll reveal, card tilt, smooth scroll, headline words, photo strip, photo placeholder |
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
@@ -63,6 +78,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 - Fixed sideways scrolling on phones before reveal animations ran (`overflow-x: clip` on html and body).
 
 - Removed the scroll progress line at the top of the page.
+
+- Split into four real pages (Home, shop, About, Contact) with a shared header, footer and phone bar.
 
 ## Still to do
 

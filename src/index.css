@@ -46,3 +46,7 @@ section[id] { scroll-margin-top: 4.5rem; }
 .fabric-sarees { background-image: linear-gradient(0deg, var(--b) 0 12%, transparent 12% 14%, var(--b) 14% 16%, transparent 16%), repeating-linear-gradient(90deg, transparent 0 1rem, color-mix(in oklab, var(--b) 45%, transparent) 1rem 1.15rem); background-size: 100% 100%, auto; animation: none; }
 .fabric-lehengas { background-image: repeating-radial-gradient(circle at 50% -10%, transparent 0 1.4rem, color-mix(in oklab, var(--b) 60%, transparent) 1.4rem 1.6rem); background-size: 100% 100%; animation: none; }
 .fabric-dupattas { background-image: radial-gradient(circle, transparent 22%, var(--b) 24% 34%, transparent 36%), radial-gradient(circle, var(--b) 10%, transparent 12%); background-size: 3rem 3rem, 1.5rem 1.5rem; }
+
+.navlink { position: relative; padding: 0.25rem 0; }
+.navlink::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; scale: 0 1; transition: scale 0.25s ease; }
+.navlink:hover::after, .navlink[aria-current="page"]::after { scale: 1 1; }
