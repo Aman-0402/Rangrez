@@ -104,6 +104,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 To retake the catalogue pictures after changing a model or colour: run `npm run dev`, then in the browser console
 `(await import("/src/stills.ts")).shoot()` and save each data URL to `public/photos/`.
+- 2026-12-20: Polish: outline words in the moving band are clean now (no stray lines inside letters).
 
 ## Still to do
 
