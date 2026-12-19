@@ -11,12 +11,12 @@ A frontend-only sample website for clothing boutiques, shown to business owners 
 
 | Page | URL | What it holds |
 |---|---|---|
-| Home | `/` | Hero, stats strip, the signature tool, marquee, steps, FAQ |
-| Shop | `/shop/` | Main page: the full offer and the booking or order form |
-| About | `/about/` | Story and team |
+| Home | `/` | 3D atelier with live dye change, shop by type, occasion picker, ordering steps |
+| Shop | `/shop/` | Collection with filters, 3D close-up of each piece, bag and WhatsApp order |
+| About | `/about/` | Story, fabrics and common questions |
 | Gallery | `/gallery/` | Photo grid |
 | Contact | `/contact/` | Address, hours, WhatsApp |
 
 
-**Try it:** the interactive tool on the Home page (see the live site).
+**Try it:** on the Home page, drag the stage, pick a dye and watch the colour climb the cloth.
 

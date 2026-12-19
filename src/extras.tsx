@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PLACE } from "./site";
 import { href } from "./nav";
+import { lookPhoto } from "./looks";
 
 export const WORDS = ["Rang", "Zari", "Chikan", "Bandhani", "Silk", "Festive"];
 
@@ -36,8 +37,15 @@ export function OccasionPicker() {
               {pick.types.map((t) => <a key={t} className="btn btn-solid" href={href(`shop/?type=${t}`)}>Shop {t}</a>)}
             </div>
           </div>
-          <div key={o} className="pop grid grid-cols-4 gap-3" aria-hidden>
-            {pick.colours.map((c, i) => <span key={c} className="swatch" style={{ background: c, animationDelay: `${i * 90}ms` }} />)}
+          <div key={o} className="pop grid content-center gap-3" aria-hidden>
+            <div className="grid grid-cols-4 gap-2 sm:gap-3">
+              {PLACE.items.filter((i) => (pick.types as readonly string[]).includes(i.type)).map((i, n) => (
+                <img key={i.id} className="occasion-pic" src={lookPhoto(i)} alt="" width={600} height={800} loading="lazy" style={{ animationDelay: `${n * 90}ms` }} />
+              ))}
+            </div>
+            <div className="flex justify-center gap-2">
+              {pick.colours.map((c, i) => <span key={c} className="dot" style={{ background: c, animationDelay: `${i * 90}ms` }} />)}
+            </div>
           </div>
         </div>
       </div>

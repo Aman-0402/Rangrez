@@ -10,7 +10,7 @@ export const PLACE = {
   // Sample items and prices in rupees. colors are the two shades of the fabric tile.
   items: [
     { id: "k1", name: "Block print kurti", type: "Kurtis", price: 799, sizes: ["S", "M", "L", "XL"], colors: ["#1f4e79", "#cfe0ee"] },
-    { id: "k2", name: "Chikankari kurti", type: "Kurtis", price: 1199, sizes: ["M", "L", "XL"], colors: ["#e8dccb", "#fbf7f0"] },
+    { id: "k2", name: "Chikankari kurti", type: "Kurtis", price: 1199, sizes: ["M", "L", "XL"], colors: ["#d6bf9b", "#fffdf6"] },
     { id: "s1", name: "Cotton saree", type: "Sarees", price: 1450, sizes: ["Free size"], colors: ["#8a2c3b", "#e8b04b"] },
     { id: "s2", name: "Silk blend saree", type: "Sarees", price: 2900, sizes: ["Free size"], colors: ["#2f6b4f", "#d9b45b"] },
     { id: "l1", name: "Festive lehenga", type: "Lehengas", price: 4800, sizes: ["S", "M", "L"], colors: ["#a8264f", "#f2c14e"] },

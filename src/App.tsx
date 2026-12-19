@@ -1,15 +1,18 @@
-import { useState, type CSSProperties, type FormEvent } from "react";
-import { MapPin, MessageCircle, Minus, Phone, Plus, ShoppingBag } from "lucide-react";
-import { addToBag, bagTotal, changeQty, filterItems, orderMessage, whatsappUrl } from "./logic.js";
+import { useEffect, useState, type FormEvent } from "react";
+import { Clock, MapPin, MessageCircle, Minus, Phone, Plus, Rotate3d, ShoppingBag } from "lucide-react";
+import { addToBag, bagTotal, changeQty, filterItems, orderMessage, readBag, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { photo, Pic, PhotoStrip, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
 import { href, page } from "./nav";
 import { Marquee, Stats, useFlair } from "./flair";
 import { OccasionPicker, STATS, WORDS } from "./extras";
+import { Atelier } from "./Atelier";
+import { Look } from "./Look";
+import { lookPhoto, type Item } from "./looks";
+import { can3D } from "./wants3d";
 
-type Item = (typeof PLACE.items)[number];
-type Line = { id: string; name: string; price: number; size: string; qty: number };
+type Line = { id: string; name: string; price: number; size: string; colour: string; qty: number };
 
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
@@ -18,13 +21,23 @@ const NAV = [["Home", ""], ["Shop", "shop/"], ["About", "about/"], ["Gallery", "
 const current = { home: "", main: "shop/", about: "about/", gallery: "gallery/", contact: "contact/" }[page];
 const startType = types.find((t) => t === new URLSearchParams(location.search).get("type")) ?? "All";
 const rupees = (n: number) => `Rs ${n.toLocaleString("en-IN")}`;
-const tile = ([a, b]: string[]) => ({ "--a": a, "--b": b }) as CSSProperties;
+const BAG = "rangrez-bag";
+const savedBag = () => {
+  try {
+    return readBag(sessionStorage.getItem(BAG), PLACE.items) as Line[];
+  } catch {
+    return [];
+  }
+};
+const LOOKS = PLACE.items.map((i) => `look-${i.id}`);
 
-function Card({ item, onAdd }: { item: Item; onAdd: (size: string) => void }) {
+function Card({ item, onAdd, onLook }: { item: Item; onAdd: (size: string) => void; onLook: () => void }) {
   const [size, setSize] = useState(item.sizes[0]);
   return (
-    <article data-reveal data-tilt className="overflow-hidden rounded-lg border border-line bg-white">
-      <div className={`fabric fabric-${item.type.toLowerCase()} relative aspect-[3/4]`} style={tile(item.colors)} aria-hidden>
+    <article data-reveal data-tilt className="overflow-hidden rounded-xl border border-line bg-white">
+      <div className="look-pic">
+        <img src={lookPhoto(item)} alt={`${item.name} on a dress form`} width={600} height={800} loading="lazy" decoding="async" />
+        {can3D() && <button type="button" className="look-open" aria-label={`View in 3D: ${item.name}`} onClick={onLook}><Rotate3d size={16} aria-hidden />View in 3D</button>}
       </div>
       <div className="grid gap-2 p-3 sm:p-4">
         <h3 className="font-display text-lg font-bold leading-tight">{item.name}</h3>
@@ -35,7 +48,7 @@ function Card({ item, onAdd }: { item: Item; onAdd: (size: string) => void }) {
             {item.sizes.map((s) => <option key={s}>{s}</option>)}
           </select>
         </label>
-        <button type="button" className="btn btn-solid" aria-label={`Add ${item.name} to bag`} onClick={() => onAdd(size)}>Add to bag</button>
+        <button type="button" className="btn btn-solid" aria-label={`Add to bag: ${item.name}`} onClick={() => onAdd(size)}>Add to bag</button>
       </div>
     </article>
   );
@@ -46,7 +59,27 @@ export default function App() {
   useFlair();
   const [type, setType] = useState(startType);
   const [max, setMax] = useState(0);
-  const [bag, setBag] = useState<Line[]>([]);
+  const [bag, setBag] = useState<Line[]>(savedBag);
+  const [looking, setLooking] = useState<{ item: Item; dye: string } | null>(null);
+  const [added, setAdded] = useState("");
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(BAG, JSON.stringify(bag));
+    } catch {
+      /* private mode: the bag just lasts for this page */
+    }
+  }, [bag]);
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(""), 3500);
+    return () => clearTimeout(timer);
+  }, [added]);
+  const add = (item: Item, size: string, colour = "") => {
+    setBag((b) => addToBag(b, item, size, colour) as Line[]);
+    setAdded(`${item.name}, ${size}${colour ? `, ${colour}` : ""}`);
+  };
+  const look = (item: Item, dye = "") => setLooking({ item, dye });
   const shown = filterItems(PLACE.items, type, max) as Item[];
   const count = bag.reduce((n, l) => n + l.qty, 0);
 
@@ -77,9 +110,7 @@ export default function App() {
           <nav aria-label="Pages" className="hidden gap-6 font-bold md:flex">
             {NAV.map(([label, slug]) => <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>)}
           </nav>
-          {page === "main"
-            ? <a className="btn" href="#bag"><ShoppingBag size={18} aria-hidden />Bag ({count})</a>
-            : <a className="btn" href={href("shop/")}><ShoppingBag size={18} aria-hidden />Shop</a>}
+          <a className="btn" href={bagLink}><ShoppingBag size={18} aria-hidden />Bag ({count})</a>
         </div>
         <nav aria-label="Pages (phone)" className="wrap flex gap-5 overflow-x-auto pb-2 text-sm font-bold whitespace-nowrap md:hidden">
           {NAV.map(([label, slug]) => <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>)}
@@ -89,13 +120,18 @@ export default function App() {
       <main>
         {page === "home" && (
           <>
-      <section className="hero-photo flex min-h-[70svh] items-center bg-maroon py-14 text-white [--shade:linear-gradient(90deg,var(--color-maroon)_20%,color-mix(in_oklab,var(--color-maroon)_65%,transparent)_70%,color-mix(in_oklab,var(--color-maroon)_40%,transparent))]">
-        <img src={photo("hero")} alt="" fetchPriority="high" onError={(e) => e.currentTarget.remove()} />
-        <div className="wrap">
-          <p className="font-bold uppercase tracking-[0.25em] text-zari">{PLACE.tagline}</p>
-          <h1 className="mt-4 max-w-3xl font-display text-5xl font-bold leading-tight md:text-7xl"><Words text="Colours for every" /> <em className="text-zari"><Words text="occasion." from={3} /></em></h1>
-          <p className="mt-5 max-w-lg text-lg text-white/80">Pick your size, fill the bag and send it on WhatsApp. The shop confirms what is in stock.</p>
-          <a className="btn mt-8 border-zari bg-zari text-ink" href={href("shop/")}>See the collection</a>
+      <section className="atelier-hero text-white">
+        <div className="wrap grid items-center gap-5 py-6 md:py-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:py-4">
+          <div>
+            <p className="font-bold uppercase tracking-[0.25em] text-zari">{PLACE.tagline}</p>
+            <h1 className="mt-4 font-display text-5xl font-bold leading-tight md:text-6xl xl:text-7xl"><Words text="Colours for every" /> <em className="text-zari"><Words text="occasion." from={3} /></em></h1>
+            <p className="mt-5 max-w-lg text-lg text-white/85">Turn each piece, try it in another dye, fill your bag and send it on WhatsApp. The shop confirms what is in stock.</p>
+            <div className="mt-8 flex flex-wrap gap-3 max-md:hidden">
+              <a className="btn border-zari bg-zari text-ink" href={href("shop/")}>See the collection</a>
+              <a className="btn border-white/70 text-white" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />Ask on WhatsApp</a>
+            </div>
+          </div>
+          <Atelier onAdd={add} onLook={look} />
         </div>
       </section>
 
@@ -109,7 +145,7 @@ export default function App() {
                   return (
                     <li key={t} data-reveal data-tilt className="overflow-hidden rounded-lg border border-line bg-white">
                       <a href={href(`shop/?type=${encodeURIComponent(t)}`)} className="block">
-                        <div className={`fabric fabric-${t.toLowerCase()} relative aspect-[3/4]`} style={tile(item.colors)} aria-hidden />
+                        <div className="look-pic"><img src={lookPhoto(item)} alt="" width={600} height={800} loading="lazy" decoding="async" /></div>
                         <p className="p-4 font-display text-xl font-bold">{t}</p>
                       </a>
                     </li>
@@ -142,7 +178,7 @@ export default function App() {
           </div>
           {shown.length === 0 && <p className="mt-6 text-muted" role="status">Nothing in this price range. Try another filter.</p>}
           <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-            {shown.map((i) => <Card key={i.id} item={i} onAdd={(size) => setBag((b) => addToBag(b, i, size) as Line[])} />)}
+            {shown.map((i) => <Card key={i.id} item={i} onAdd={(size) => add(i, size)} onLook={() => look(i)} />)}
           </div>
         </section>
 
@@ -154,8 +190,8 @@ export default function App() {
             ) : (
               <ul className="grid gap-3">
                 {bag.map((l) => (
-                  <li key={`${l.id}-${l.size}`} className="flex flex-wrap items-center gap-2 border-b border-line pb-3">
-                    <span className="min-w-0 flex-1 font-bold">{l.name}<span className="block text-sm font-normal text-muted">{l.size}, {rupees(l.price)} each</span></span>
+                  <li key={`${l.id}-${l.size}-${l.colour}`} className="flex flex-wrap items-center gap-2 border-b border-line pb-3">
+                    <span className="min-w-0 flex-1 font-bold">{l.name}<span className="block text-sm font-normal text-muted">{l.size}{l.colour && `, ${l.colour}`}, {rupees(l.price)} each</span></span>
                     <button type="button" className="btn size-11 p-0" aria-label={`One less ${l.name} ${l.size}`} onClick={() => setBag((b) => changeQty(b, l, -1) as Line[])}><Minus size={16} aria-hidden /></button>
                     <span className="w-6 text-center tabular-nums">{l.qty}</span>
                     <button type="button" className="btn size-11 p-0" aria-label={`One more ${l.name} ${l.size}`} onClick={() => setBag((b) => changeQty(b, l, 1) as Line[])}><Plus size={16} aria-hidden /></button>
@@ -166,7 +202,7 @@ export default function App() {
             <p className="flex justify-between text-xl font-bold" aria-live="polite"><span>Total</span><span>{rupees(bagTotal(bag))}</span></p>
             <label className="label">Your name<input className="field" name="name" required maxLength={60} pattern=".*\S.*" autoComplete="name" /></label>
             <button type="submit" className="btn btn-solid disabled:cursor-default disabled:opacity-50" disabled={!bag.length}><MessageCircle size={18} aria-hidden />Send on WhatsApp</button>
-            <p className="text-sm text-muted">No online payment. This website stores nothing.</p>
+            <p className="text-sm text-muted">No online payment. Your bag stays in this browser tab only.</p>
           </form>
         </section>
           </>
@@ -176,46 +212,71 @@ export default function App() {
           <>
             <Head title="About the shop" text="Fabric you can feel, cuts that fit." image="s3" />
             <section className="wrap grid items-center gap-10 py-14 lg:grid-cols-2">
-              <div data-reveal>
+              <div data-reveal="left">
                 <h2 className="title">Made for your occasions</h2>
                 <p className="mt-4 text-lg text-muted">Rangrez is a boutique for kurtis, sarees, lehengas and dupattas in colours that suit the occasion. We pick fabrics ourselves, check every piece before it goes on the shelf and offer stitching help on request. Visit the shop or send your bag on WhatsApp and we will confirm sizes.</p>
+                <p className="mt-4 text-lg text-muted">A rangrez is a dyer. That is why you can ask for a piece in another colour: pick it in the 3D view and the shop tells you if it can be dyed.</p>
+                <a className="btn btn-solid mt-6" href={href("shop/")}>See the collection</a>
               </div>
-              <Pic name="s4" alt="" className="zoom aspect-[4/3] rounded-lg" />
+              <div className="trio" data-reveal="right">
+                {["look-l1", "look-s2", "look-d2"].map((n) => <img key={n} src={photo(n)} alt="" width={600} height={800} loading="lazy" decoding="async" />)}
+              </div>
             </section>
-        <Faq items={[["Do I pay online?","No. Payment is arranged with the shop."],["Is every size in stock?","The shop confirms stock on WhatsApp before you pay."],["Can I see the fabric first?","Yes. Visit the shop or ask for photos on WhatsApp."],["Can I exchange an item?","Ask the shop on WhatsApp before you buy. Unused pieces can usually be exchanged."]]} />
+            <Stats items={STATS} />
+            <Marquee words={WORDS} />
+            <section className="wrap grid items-center gap-10 py-14 lg:grid-cols-2">
+              <Pic name="s4" alt="" className="zoom aspect-[4/3] rounded-xl" />
+              <div data-reveal>
+                <h2 className="title">Prints and weaves</h2>
+                <p className="mt-4 text-lg text-muted">Block print, chikankari, bandhani and zari borders. Ask for close photos of any fabric before you order.</p>
+                <a className="btn mt-6" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />Ask for photos</a>
+              </div>
+            </section>
+            <Faq items={[["Do I pay online?","No. Payment is arranged with the shop."],["Is every size in stock?","The shop confirms stock on WhatsApp before you pay."],["Can I get another colour?","Pick a colour in the 3D view. It goes with your order, and the shop tells you if it can be dyed and what it costs."],["Can I see the fabric first?","Yes. Visit the shop or ask for photos on WhatsApp."],["Can I exchange an item?","Ask the shop on WhatsApp before you buy. Unused pieces can usually be exchanged."]]} />
+            <Band image="hero" title="Something for your next function?"><a href={href("shop/")}>See the collection</a></Band>
           </>
         )}
 
         {page === "gallery" && (
           <>
-            <Head title="Gallery" text="A look around." image="s6" />
-            <Gallery names={["hero","s1","s2","s3","s4","s5","s6"]} />
+            <Head title="Gallery" text="The pieces, the prints and the cloth." image="s6" />
+            <Gallery names={[...LOOKS.slice(0, 2), "s1", ...LOOKS.slice(2, 4), "s4", "hero", ...LOOKS.slice(4, 6), "s5", "s3", ...LOOKS.slice(6), "s6", "s2"]} />
+            <Band image="hero" title="Something for your next function?"><a href={href("shop/")}>See the collection</a></Band>
           </>
         )}
 
         {page === "contact" && (
           <>
             <Head title="Contact" text="Visit the shop or ask on WhatsApp." image="s5" />
-            <section className="wrap grid gap-8 py-14 md:grid-cols-3">
-              <div data-reveal>
-                <h2 className="text-2xl font-extrabold">Hours</h2>
-                <p className="mt-2 text-lg">{PLACE.hoursText}</p>
+            <section className="wrap grid gap-5 py-14 md:grid-cols-3">
+              <div data-reveal data-tilt className="visit-card">
+                <Clock aria-hidden />
+                <h2>Hours</h2>
+                <p>{PLACE.hoursText}</p>
               </div>
-              <div data-reveal>
-                <h2 className="text-2xl font-extrabold">Shop</h2>
-                <p className="mt-2 text-lg text-muted">{PLACE.address}</p>
-                <a className="btn mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
+              <div data-reveal data-tilt className="visit-card">
+                <MapPin aria-hidden />
+                <h2>Shop</h2>
+                <p>{PLACE.address}</p>
+                <a className="btn" href={directions} target="_blank" rel="noreferrer">Open in Google Maps</a>
               </div>
-              <div data-reveal>
-                <h2 className="text-2xl font-extrabold">Ask us</h2>
-                <p className="mt-2 text-lg text-muted">Sizes, stitching, fabric photos or custom orders.</p>
-                <a className="btn btn-solid mt-4" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+              <div data-reveal data-tilt className="visit-card">
+                <MessageCircle aria-hidden />
+                <h2>Ask us</h2>
+                <p>Sizes, stitching, fabric photos or custom orders.</p>
+                <a className="btn btn-solid" href={hello} target="_blank" rel="noreferrer">WhatsApp</a>
               </div>
             </section>
+            <Steps title="How ordering works" steps={[["Fill your bag","Choose items, sizes and quantities."],["Send on WhatsApp","The list and total go to the shop in one message."],["Confirm and collect","The shop confirms stock, then you collect or arrange delivery."]]} />
             <Band image="hero" title="Something for your next function?"><a href={href("shop/")}>See the collection</a></Band>
           </>
         )}
       </main>
+
+      <div className="toast" role="status">
+        {added && <p>Added {added} <a href={bagLink}>View bag ({count})</a></p>}
+      </div>
+      {looking && <Look item={looking.item} startDye={looking.dye} onAdd={(size, dye) => add(looking.item, size, dye)} onClose={() => setLooking(null)} />}
 
       <footer className="bg-ink pb-24 pt-8 text-sm text-white/80 md:pb-8">
         <div className="wrap grid gap-6 md:grid-cols-3">

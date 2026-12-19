@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addToBag, bagTotal, changeQty, filterItems, orderMessage } from "../src/logic.js";
+import { addToBag, bagTotal, changeQty, filterItems, orderMessage, readBag } from "../src/logic.js";
 
 const items = [
   { id: "a", name: "Kurti", type: "Kurtis", price: 800 },
@@ -24,4 +24,19 @@ test("bag adds, merges, removes and totals", () => {
 test("order message", () => {
   const bag = addToBag([], items[1], "Free size");
   assert.equal(orderMessage("Rangrez", bag, " Riya "), "Order enquiry for Rangrez\nName: Riya\n- Saree, size Free size, qty 1 (Rs 1500)\nTotal: Rs 1500\nPlease confirm availability.");
+});
+
+test("an asked-for colour is its own line and goes in the message", () => {
+  const bag = addToBag(addToBag([], items[0], "M"), items[0], "M", "Indigo");
+  assert.equal(bag.length, 2);
+  assert.match(orderMessage("Rangrez", bag, "Riya"), /Kurti, size M, colour Indigo, qty 1/);
+  assert.equal(changeQty(bag, bag[1], -1).length, 1);
+});
+
+test("a saved bag is checked against the catalogue", () => {
+  const stock = [{ ...items[0], sizes: ["M"] }];
+  const saved = JSON.stringify([{ id: "a", size: "M", qty: 2, price: 1, colour: "Jamun" }, { id: "zz", size: "M", qty: 1 }, { id: "a", size: "XXL", qty: 1 }]);
+  assert.deepEqual(readBag(saved, stock).map((l) => [l.price, l.qty, l.colour]), [[800, 2, "Jamun"]]);
+  assert.deepEqual(readBag("not json", stock), []);
+  assert.deepEqual(readBag(null, stock), []);
 });

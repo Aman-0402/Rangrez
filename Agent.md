@@ -20,7 +20,7 @@ English. No backend.
 
 - Live: https://aman-0402.github.io/Rangrez/
 - Code: https://github.com/Aman-0402/Rangrez
-- Stack: React 19, TypeScript, Vite 8, Tailwind CSS 4, lucide-react, Lenis (smooth scroll).
+- Stack: React 19, TypeScript, Vite 8, Tailwind CSS 4, lucide-react, Lenis (smooth scroll), three.js (3D views, loaded on demand).
 
 ## Pages
 
@@ -28,17 +28,21 @@ Separate HTML files, built by Vite (`build.rollupOptions.input` in `vite.config.
 
 | URL | Page | Holds |
 |---|---|---|
-| `/` | Home | Hero with 3D object, photo strip, highlights, steps, closing band |
+| `/` | Home | 3D atelier (pieces on forms, dye change), photo strip, shop by type, numbers, occasion picker, steps |
 | `/shop/` | Main | Collection and the bag |
-| `/about/` | About | Story, photo, FAQ |
+| `/about/` | About | Story, pictures, numbers, prints, FAQ |
+| `/gallery/` | Gallery | Pictures of the pieces and fabrics with a viewer |
 | `/contact/` | Contact | Hours, address, map link, WhatsApp |
 
 To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in `vite.config.ts`, add it to `NAV` and `App`.
 
 ## What the site has
 
+- 3D atelier on wide screens: every piece on a dress form on a turning stage; drag, pick by type, try house dyes
+- "View in 3D" close-up on any screen (phones download Three.js only when asked)
+- 4.6 second dyeing intro once per visit (`?intro` replays, none with reduced motion)
 - Collection with type and price filters
-- Size choice and bag with quantities
+- Size choice, asked-for colour, and a bag with quantities that stays in the tab (sessionStorage `rangrez-bag`)
 - Order form that sends on WhatsApp
 - Visit section and phone action bar
 
@@ -50,12 +54,19 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/App.tsx` | All four pages (home, shop, about, contact) plus the shared header, footer and phone bar. `page` decides which one renders. |
 | `src/nav.ts` | `page` (read from `data-page` on the html element) and `href()` for links that work under the base path |
 | `index.html`, `shop/index.html`, `about/index.html`, `contact/index.html` | One real HTML file per page, each with its own title and `data-page`. All load the same script. |
-| `src/logic.js` | filters, bag, order message. Tested in `test/`. |
+| `src/logic.js` | filters, bag, saved-bag check, order message. Tested in `test/`. |
+| `src/Atelier.tsx`, `src/atelier3d.ts` | The first screen: controls, and the 3D stage with hanging dyed cloth |
+| `src/Look.tsx`, `src/look3d.ts` | The close-up 3D dialog |
+| `src/garments.ts`, `src/fabric.ts` | The pieces built in code, and the cloth material with prints, zari border and the climbing dye |
+| `src/looks.ts`, `src/Dyes.tsx` | Which print each item has, the house dyes, and the colour buttons |
+| `src/studio.ts` | Lights, reflections and clean-up shared by every 3D view |
+| `src/Loader.tsx`, `src/loader3d.ts` | The intro (flat drawing on phones) |
+| `src/stills.ts` | Dev only: renders `look-<id>.webp` from the 3D models |
 | `src/fx.tsx` | Scroll reveal, card tilt, smooth scroll, headline words, photo strip, photo placeholder |
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
 | `src/sections.tsx` | How-it-works steps, questions and closing band |
 | `src/index.css` | Theme colours, fonts, buttons |
-| `public/photos/` | hero, s1, s2, s3, s4, s5, s6 (webp) |
+| `public/photos/` | hero, s1 to s6 (stock textiles), look-<id> (rendered from the 3D models) |
 | `PHOTOS.md` | Source and licence of every photo |
 | `vite.config.ts` | Base path `/Rangrez/` and the Content Security Policy added at build |
 | `.github/workflows/pages.yml` | Test, type check, build and deploy on every push |
@@ -86,8 +97,17 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 - Design polish from the design-taste checklist: balanced headings, no scale-from-zero animations, no repeating stripe gradients, a quicker ease-out on scroll reveals, pressed and invalid-field states, and the counted numbers redone as a left-aligned strip in the text colour (they were accent-coloured and unreadable on pale pages for the yellow and lime themes). Product tiles now use plain linear gradients instead of repeating ones.
 
+- 2026-12-20: 3D atelier hero, close-up 3D view with house dyes, dyeing intro, catalogue pictures rendered from the models,
+  bag on every page, asked-for colour in the order message, new About and Contact sections. Cursor glow removed (owner did
+  not like it). Fixed: hidden second word band and long headings cut off on phones. Accessibility checked with axe (no
+  violations) and no sideways scroll from 320px to 2560px.
+
+To retake the catalogue pictures after changing a model or colour: run `npm run dev`, then in the browser console
+`(await import("/src/stills.ts")).shoot()` and save each data URL to `public/photos/`.
+
 ## Still to do
 
 - Real business name, phone number, address and prices from the client (`src/site.ts`).
-- The owner's own photos in place of the stock ones.
-- Accessibility audit, speed budget and uptime monitoring have not been done.
+- The owner's own photos in place of the stock and rendered ones.
+- Client to confirm whether pieces can really be dyed to order (remove the dye buttons if not).
+- Speed budget and uptime monitoring are not set up; not yet tried with a screen reader.
