@@ -3,7 +3,8 @@ export const PLACE = {
   name: "Rangrez",
   tagline: "Women's boutique in Bokaro Steel City",
   // 10-digit mobile without +91. Empty: WhatsApp asks which contact, Call is hidden.
-  phone: "",
+  // The developer's own number while this is a demo. A real business puts its number here.
+  phone: "9852104967",
   address: "Sector 4, Bokaro Steel City, Jharkhand 827004",
   mapQuery: "Sector 4, Bokaro Steel City",
   hoursText: "Every day, 11 am to 8 pm",
