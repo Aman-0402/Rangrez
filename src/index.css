@@ -66,7 +66,7 @@ section[id] { scroll-margin-top: 4.5rem; }
 .atelier-price span { font-weight: 400; color: rgb(255 255 255 / 0.8); }
 .atelier-round { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 99px; border: 1.5px solid color-mix(in oklab, var(--color-zari) 40%, transparent); color: var(--color-zari); cursor: pointer; }
 .atelier-round:hover { background: rgb(255 255 255 / 0.1); }
-.atelier-size { min-height: 2.75rem; border-radius: 0.25rem; border: 1.5px solid rgb(255 255 255 / 0.55); background: oklch(22% 0.06 355); color: white; padding-inline: 0.75rem; }
+.atelier-size { min-height: 2.75rem; border-radius: 0.25rem; border: 1.5px solid rgb(255 255 255 / 0.55); background: oklch(22% 0.06 355); color: white; color-scheme: dark; padding-inline: 0.75rem; }
 .atelier .btn { padding-inline: 0.9rem; }
 .atelier-add { border-color: var(--color-zari); background: var(--color-zari); color: var(--color-ink); }
 .atelier-look { border-color: rgb(255 255 255 / 0.65); color: white; }
