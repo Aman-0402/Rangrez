@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "./fx.css";
+@import "./open.css";
+@import "./real.css";
 @import "@fontsource-variable/playfair-display";
 @import "@fontsource-variable/dm-sans";
 
@@ -14,7 +16,7 @@
   --color-zari: oklch(78% 0.12 80);
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; font-size: 106.25%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; } }
 body { background: var(--color-page); color: var(--color-ink); }
 
@@ -116,20 +118,9 @@ html.looking, html.looking body { overflow: hidden; }
 .visit-card h2 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; }
 .visit-card p { font-size: 1.1rem; color: var(--color-muted); }
 
-/* Intro. */
+/* The opening: src/Loader.tsx and src/open.css. */
 html.intro, html.intro body { overflow: hidden; }
-.intro-screen { background: radial-gradient(90% 70% at 50% 45%, oklch(34% 0.11 350), oklch(13% 0.04 355) 75%); }
-.intro-screen.go { animation: intro-out 0.5s ease 4.1s forwards; }
-@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
-.intro-name { text-shadow: 0 4px 28px rgb(0 0 0 / 0.75); animation: rise-in 0.7s cubic-bezier(0.23, 1, 0.32, 1) 2.7s both; }
-.intro-tag { animation: rise-in 0.7s ease 3.1s both; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(0.75rem); } }
-.intro-dress { width: min(72vw, 17rem); margin-bottom: 6rem; animation: rise-in 0.8s ease both; }
-.wash { transform: translateY(100%); transform-box: fill-box; animation: wash 1s cubic-bezier(0.45, 0, 0.2, 1) forwards; }
-.w1 { animation-delay: 0.5s; }
-.w2 { animation-delay: 1.55s; }
-.w3 { animation-delay: 2.6s; }
-@keyframes wash { to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .atelier-flat img, .atelier-info, .occasion-pic, .dot { animation: none; } }
 
 /* Bottom bar on phones: Call is an icon (screen readers still hear "Call") and the main action takes the room

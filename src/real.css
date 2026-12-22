@@ -1,0 +1,11 @@
+/* "Cloth with a story" photo bento (src/real.tsx). */
+.kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 14rem; grid-auto-flow: dense; gap: 0.9rem; margin-top: 2rem; }
+.kinds li { position: relative; min-width: 0; overflow: clip; border-radius: 0.75rem; background: var(--color-maroon); }
+.kinds li.tall { grid-row: span 2; }
+.kinds li.wide { grid-column: span 2; }
+.kinds a { position: absolute; inset: 0; display: block; }
+.kinds img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+.kinds a:hover img, .kinds a:focus-visible img { scale: 1.06; }
+.kinds a::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, oklch(14% 0.05 20 / 0.85)); }
+.kinds span { position: absolute; z-index: 1; left: 1rem; right: 1rem; bottom: 0.85rem; font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; line-height: 1.1; color: white; }
+@media (max-width: 63.99rem) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 11rem; gap: 0.6rem; } .kinds span { font-size: 1.15rem; left: 0.75rem; bottom: 0.65rem; } }

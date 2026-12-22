@@ -12,6 +12,7 @@ import { Atelier } from "./Atelier";
 import { Look } from "./Look";
 import { lookPhoto, type Item } from "./looks";
 import { can3D } from "./wants3d";
+import { Craft } from "./real";
 
 type Line = { id: string; name: string; price: number; size: string; colour: string; qty: number };
 
@@ -155,6 +156,7 @@ export default function App() {
               </ul>
             </section>
 
+        <Craft />
         <Stats items={STATS} />
         <OccasionPicker />
         <Marquee words={WORDS} />

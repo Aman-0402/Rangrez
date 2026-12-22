@@ -11,7 +11,7 @@ A frontend-only sample website for clothing boutiques, shown to business owners 
 
 | Page | URL | What it holds |
 |---|---|---|
-| Home | `/` | 3D atelier with live dye change, shop by type, occasion picker, ordering steps |
+| Home | `/` | 3D atelier with live dye change, shop by type, craft photos, occasion picker, ordering steps |
 | Shop | `/shop/` | Collection with filters, 3D close-up of each piece, bag and WhatsApp order |
 | About | `/about/` | Story, fabrics and common questions |
 | Gallery | `/gallery/` | Photo grid |
