@@ -40,7 +40,7 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 
 - 3D atelier on wide screens: every piece on a dress form on a turning stage; drag, pick by type, try house dyes
 - "View in 3D" close-up on any screen (phones download Three.js only when asked)
-- 4.6 second drawn opening (a lehenga on a hanger is dyed three times, zari lines and dots drawn, then the name) once per visit (`?intro` replays, none with reduced motion)
+- 4.6 second 3D dyeing opening (a lehenga on a hanger is dyed three times, then the name) once per visit (`?intro` replays, none with reduced motion)
 - Collection with type and price filters
 - Size choice, asked-for colour, and a bag with quantities that stays in the tab (sessionStorage `rangrez-bag`)
 - Order form that sends on WhatsApp
@@ -60,7 +60,7 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/garments.ts`, `src/fabric.ts` | The pieces built in code, and the cloth material with prints, zari border and the climbing dye |
 | `src/looks.ts`, `src/Dyes.tsx` | Which print each item has, the house dyes, and the colour buttons |
 | `src/studio.ts` | Lights, reflections and clean-up shared by every 3D view |
-| `src/Loader.tsx`, `src/open.css` | The opening (pure SVG and CSS, instant, no 3D) |
+| `src/Loader.tsx`, `src/loader3d.ts` | The opening (the 3D dyeing intro) |
 | `src/real.tsx`, `src/real.css` | "Cloth with a story" photo bento on Home (public-domain stand-ins, credits in `PHOTOS.md`) |
 | `src/stills.ts` | Dev only: renders `look-<id>.webp` from the 3D models |
 | `src/fx.tsx` | Scroll reveal, card tilt, smooth scroll, headline words, photo strip, photo placeholder |
@@ -80,6 +80,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-23: The 3D dyeing opening (`Loader.tsx` with `loader3d.ts`) is back at the owner's request; the instant SVG opening and `open.css` are removed.
 - 2026-12-22: Upgrade. The 3D dyeing intro (`loader3d.ts`) is replaced by an instant SVG and CSS opening (lehenga dyed three times, zari drawn, name). Bigger type (106.25%). New "Cloth with a story" photo bento on Home (`real.tsx`). The six stand-in photos are now Indian craft photos (looms, bandhani, woven borders) from Wikimedia Commons, credits in `PHOTOS.md`.
 - 2026-12-22: `recover.ts` (a build plugin) adds `recover.js` to every page: if a script or stylesheet of the site 404s after a deploy (old cached HTML), the page reloads once by itself instead of staying blank.
 - 2026-12-22: Retina and other high-density screens: the 3D canvases were drawn too big (zoomed and pushed to the bottom right, loading screen included). They now fit their boxes.
